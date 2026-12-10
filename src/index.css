@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-paper-50 text-ink-800 antialiased dark:bg-ink-950 dark:text-paper-100;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-paper-300/70 bg-paper-100 dark:border-ink-700 dark:bg-ink-900;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-sage-600 text-white hover:bg-sage-700 dark:bg-sage-400 dark:text-ink-950 dark:hover:bg-sage-300;
+  }
+  .btn-ghost {
+    @apply border border-paper-300 text-ink-800 hover:bg-paper-200 dark:border-ink-700 dark:text-paper-100 dark:hover:bg-ink-800;
+  }
+  .input {
+    @apply w-full rounded-xl border border-paper-300 bg-paper-50 px-3 py-2 text-sm text-ink-800 placeholder:text-ink-300 focus:outline-none focus:ring-2 focus:ring-sage-500 dark:border-ink-700 dark:bg-ink-950 dark:text-paper-100;
+  }
+  .chip {
+    @apply rounded-full border border-paper-300 px-3 py-1 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 dark:border-ink-700;
+  }
+  .chip-on {
+    @apply border-sage-600 bg-sage-600 text-white dark:border-sage-400 dark:bg-sage-400 dark:text-ink-950;
+  }
+  .muted {
+    @apply text-ink-500 dark:text-paper-300/80;
+  }
+}

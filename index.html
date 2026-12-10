@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Odak Planlayıcı – Akıllı Çalışma Planı, Aralıklı Tekrar ve Pomodoro</title>
+    <meta
+      name="description"
+      content="Sınav veya proje hedefini günlere böl, aralıklı tekrar görevlerini otomatik oluştur, Pomodoro ile odaklan ve planını .ics olarak takvimine aktar. Ücretsiz, hesapsız, verilerin tarayıcında kalır."
+    />
+    <meta
+      name="keywords"
+      content="çalışma planı, sınav planlayıcı, aralıklı tekrar, pomodoro, odaklanma sayacı, ics takvim, study planner, spaced repetition, focus timer"
+    />
+    <meta name="author" content="Odak Planlayıcı" />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbf8f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Odak Planlayıcı – Akıllı Çalışma ve Odaklanma Planlayıcı" />
+    <meta
+      property="og:description"
+      content="Hedefini günlere böl, aralıklı tekrarla pekiştir, odaklanarak bitir. Tamamen tarayıcıda çalışır."
+    />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Focus Planner – Smart Study & Focus Planner" />
+    <meta
+      name="twitter:description"
+      content="Split your goal into days, reinforce with spaced repetition, and stay focused. Runs fully in your browser."
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Odak Planlayıcı / Focus Planner",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["tr", "en"],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
+      }
+    </script>
+
+    <script>
+      // Tema ve dil tercihini ilk boyamadan önce uygula (yanıp sönmeyi önler).
+      try {
+        var th = JSON.parse(localStorage.getItem('fp.theme'));
+        var dark = th ? th === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+        var lg = JSON.parse(localStorage.getItem('fp.lang'));
+        if (lg === 'en' || lg === 'tr') document.documentElement.lang = lg;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Bu uygulama JavaScript gerektirir. / This app requires JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

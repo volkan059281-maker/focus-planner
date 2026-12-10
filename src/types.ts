@@ -1,0 +1,32 @@
+export type Lang = 'tr' | 'en';
+export type Theme = 'light' | 'dark';
+export type TaskType = 'study' | 'review' | 'final';
+
+export interface Goal {
+  id: string;
+  name: string;
+  /** YYYY-MM-DD */
+  targetDate: string;
+  /** YYYY-MM-DD, planın başladığı gün */
+  startDate: string;
+  total: number;
+  unit: string;
+  /** 0 = Pazar … 6 = Cumartesi */
+  restDays: number[];
+  color: number;
+}
+
+export interface Task {
+  id: string;
+  goalId: string;
+  /** YYYY-MM-DD */
+  date: string;
+  type: TaskType;
+  /** Kapsanan birim numaraları (1..total). Final görevinde boş. */
+  units: number[];
+  done: boolean;
+  /** Tekrar görevleri için: kaynak çalışma görevi */
+  parentId?: string;
+  /** Tekrar görevleri için: 3 / 7 / 21 */
+  offset?: number;
+}
