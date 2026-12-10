@@ -14,6 +14,8 @@ export interface Goal {
   /** 0 = Pazar … 6 = Cumartesi */
   restDays: number[];
   color: number;
+  /** Örnek plan ile yüklenen hedef (tek tıkla temizlenebilir) */
+  sample?: boolean;
 }
 
 export interface Task {
@@ -29,4 +31,16 @@ export interface Task {
   parentId?: string;
   /** Tekrar görevleri için: 3 / 7 / 21 */
   offset?: number;
+  /** Tamamlandığı gün (YYYY-MM-DD); ısı haritası ve seri için */
+  doneAt?: string;
+}
+
+/** Tamamlanan bir odak oturumu */
+export interface Session {
+  id: string;
+  goalId: string;
+  taskId: string;
+  /** YYYY-MM-DD */
+  date: string;
+  minutes: number;
 }

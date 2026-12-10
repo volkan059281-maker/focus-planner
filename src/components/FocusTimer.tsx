@@ -8,6 +8,7 @@ interface Props {
   goal: Goal;
   onClose: () => void;
   onComplete: (id: string) => void;
+  onSession: (minutes: number) => void;
 }
 
 type Phase = 'focus' | 'break';
@@ -36,7 +37,7 @@ function beep() {
 const clamp = (n: number) => Math.min(180, Math.max(1, Math.floor(n) || 1));
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
-export default function FocusTimer({ task, goal, onClose, onComplete }: Props) {
+export default function FocusTimer({ task, goal, onClose, onComplete, onSession }: Props) {
   const { t } = useI18n();
   const d = describeTask(task, goal, t);
 
@@ -49,6 +50,10 @@ export default function FocusTimer({ task, goal, onClose, onComplete }: Props) {
   const [ended, setEnded] = useState<Phase | null>(null);
   const [done, setDone] = useState(task.done);
   const endAt = useRef(0);
+  const sessionRef = useRef(onSession);
+  sessionRef.current = onSession;
+  const focusRef = useRef(focusMin);
+  focusRef.current = focusMin;
 
   const total = (phase === 'focus' ? focusMin : breakMin) * 60;
 
@@ -89,6 +94,7 @@ export default function FocusTimer({ task, goal, onClose, onComplete }: Props) {
         window.clearInterval(id);
         setRunning(false);
         setEnded(phase);
+        if (phase === 'focus') sessionRef.current(focusRef.current);
         beep();
       }
     }, 250);

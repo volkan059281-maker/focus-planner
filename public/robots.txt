@@ -1,3 +1,2 @@
 User-agent: *
 Allow: /
-Sitemap: https://focus-planner.priceguide.workers.dev/sitemap.xml

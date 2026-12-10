@@ -6,22 +6,31 @@ import { fmtDate, useI18n } from '../i18n';
 import { addDays, todayISO } from '../lib/date';
 import { GOAL_COLORS, rebuildGoal, uid } from '../lib/planner';
 
+export interface GoalDraft {
+  name: string;
+  total: number;
+  unit: string;
+  date: string;
+  rest: number[];
+}
+
 interface Props {
   colorIndex: number;
+  initial?: GoalDraft;
   onSubmit: (g: Goal) => void;
   onCancel: () => void;
 }
 
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-export default function GoalForm({ colorIndex, onSubmit, onCancel }: Props) {
+export default function GoalForm({ colorIndex, initial, onSubmit, onCancel }: Props) {
   const { t, lang } = useI18n();
   const presets = t('unitPresets').split(',');
-  const [name, setName] = useState('');
-  const [date, setDate] = useState('');
-  const [total, setTotal] = useState('10');
-  const [unit, setUnit] = useState(presets[0]);
-  const [rest, setRest] = useState<number[]>([0]);
+  const [name, setName] = useState(initial?.name ?? '');
+  const [date, setDate] = useState(initial?.date ?? '');
+  const [total, setTotal] = useState(String(initial?.total ?? 10));
+  const [unit, setUnit] = useState(initial?.unit ?? presets[0]);
+  const [rest, setRest] = useState<number[]>(initial?.rest ?? [0]);
   const [err, setErr] = useState('');
 
   useEffect(() => {

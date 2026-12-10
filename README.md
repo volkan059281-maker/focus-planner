@@ -9,4 +9,4 @@ npm run build    # üretim derlemesi -> dist/
 npm run preview
 ```
 
-Veriler `localStorage` içinde şu anahtarlarla saklanır: `fp.goals`, `fp.tasks`, `fp.theme`, `fp.lang`.
+Veriler `localStorage` içinde saklanır: `fp.goals`, `fp.tasks`, `fp.sessions` (odak oturumları), `fp.ambient` (ses tercihi), `fp.theme`, `fp.lang`.

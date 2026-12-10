@@ -1,17 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
-import type { Goal, Lang, Task, Theme } from './types';
-import { I18nProvider, describeTask, typeLabel, useI18n } from './i18n';
+import { Download, Trash2 } from 'lucide-react';
+import type { Goal, Lang, Session, Task, Theme } from './types';
+import { I18nProvider, daysLabel, describeTask, fmtDate, fmtDuration, typeLabel, useI18n } from './i18n';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { addDays, todayISO } from './lib/date';
-import { rebuildGoal } from './lib/planner';
+import { rebuildGoal, uid } from './lib/planner';
 import { buildICS, downloadICS } from './lib/ics';
+import { HEAT_WEEKS, computeStats, heatCells, levelOf } from './lib/stats';
+import { downloadCard } from './lib/card';
+import type { Template } from './lib/templates';
 import Header from './components/Header';
 import GoalForm from './components/GoalForm';
+import type { GoalDraft } from './components/GoalForm';
 import GoalList from './components/GoalList';
 import TodayView from './components/TodayView';
 import PlanView from './components/PlanView';
 import FocusTimer from './components/FocusTimer';
+import StartPanel from './components/StartPanel';
+import StatsStrip from './components/StatsStrip';
+import AmbientPanel from './components/AmbientPanel';
 
 const TYPE_ORDER = { study: 0, review: 1, final: 2 } as const;
 
@@ -36,8 +43,10 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
   const today = useToday();
   const [goals, setGoals] = useLocalStorage<Goal[]>('fp.goals', []);
   const [tasks, setTasks] = useLocalStorage<Task[]>('fp.tasks', []);
+  const [sessions, setSessions] = useLocalStorage<Session[]>('fp.sessions', []);
   const [view, setView] = useState<'today' | 'plan'>('today');
   const [showForm, setShowForm] = useState(false);
+  const [draft, setDraft] = useState<GoalDraft | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -57,6 +66,13 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
     [tasks, goalMap, goalOrder],
   );
 
+  const stats = useMemo(
+    () => computeStats(sorted, sessions.filter((s) => goalMap.has(s.goalId)), today),
+    [sorted, sessions, goalMap, today],
+  );
+
+  const hasSample = goals.some((g) => g.sample);
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
@@ -71,19 +87,61 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
     return () => window.clearTimeout(id);
   }, [notice]);
 
-  const toggle = (id: string) => setTasks((p) => p.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
-  const complete = (id: string) => setTasks((p) => p.map((x) => (x.id === id ? { ...x, done: true } : x)));
+  const toggle = (id: string) =>
+    setTasks((p) =>
+      p.map((x) => (x.id !== id ? x : x.done ? { ...x, done: false, doneAt: undefined } : { ...x, done: true, doneAt: todayISO() })),
+    );
+  const complete = (id: string) =>
+    setTasks((p) => p.map((x) => (x.id === id && !x.done ? { ...x, done: true, doneAt: todayISO() } : x)));
+
+  function recordSession(task: Task, minutes: number) {
+    setSessions((p) => [...p, { id: uid(), goalId: task.goalId, taskId: task.id, date: todayISO(), minutes }]);
+  }
 
   function addGoal(goal: Goal) {
     setGoals((p) => [...p, goal]);
     setTasks((p) => [...p, ...rebuildGoal(goal, [], goal.startDate).tasks]);
     setShowForm(false);
+    setDraft(null);
     setView('today');
   }
 
   function removeGoal(id: string) {
     setGoals((p) => p.filter((g) => g.id !== id));
     setTasks((p) => p.filter((x) => x.goalId !== id));
+    setSessions((p) => p.filter((x) => x.goalId !== id));
+  }
+
+  function loadSample() {
+    addGoal({
+      id: uid(),
+      name: t('sampleName'),
+      unit: t('sampleUnit'),
+      total: 15,
+      startDate: today,
+      targetDate: addDays(today, 20), // 3 hafta
+      restDays: [0],
+      color: 0,
+      sample: true,
+    });
+  }
+
+  function clearSample() {
+    const ids = new Set(goals.filter((g) => g.sample).map((g) => g.id));
+    setGoals((p) => p.filter((g) => !ids.has(g.id)));
+    setTasks((p) => p.filter((x) => !ids.has(x.goalId)));
+    setSessions((p) => p.filter((x) => !ids.has(x.goalId)));
+  }
+
+  function openTemplate(tpl: Template) {
+    setDraft({
+      name: t(tpl.name),
+      total: tpl.total,
+      unit: t(tpl.unit),
+      date: addDays(today, tpl.days),
+      rest: tpl.rest,
+    });
+    setShowForm(true);
   }
 
   function rebalance() {
@@ -106,7 +164,6 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
         next.push(...res.tasks);
       }
     }
-    // Hedefi silinmiş artık görev kalmaz; geri kalan her şey korunur.
     setTasks(next);
     setNotice(failed ? t('rebalanceFail') : changed ? t('rebalanced') : t('nothingToRebalance'));
   }
@@ -129,6 +186,35 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
     setNotice(t('exported'));
   }
 
+  function exportCard() {
+    // Aktif hedef: bitmemiş görevi olan ve tarihi en yakın hedef
+    const active =
+      goals
+        .filter((g) => g.targetDate >= today && sorted.some((x) => x.goalId === g.id && !x.done))
+        .sort((a, b) => a.targetDate.localeCompare(b.targetDate))[0] ?? goals[0];
+    const levels: (number | null)[][] = Array.from({ length: HEAT_WEEKS }, () => Array<number | null>(7).fill(null));
+    heatCells(today, HEAT_WEEKS).forEach((c) => {
+      levels[c.week][c.day] = c.future ? null : levelOf(stats.activity.get(c.date));
+    });
+    downloadCard(
+      {
+        theme,
+        appName: t('appName'),
+        goalTitle: active?.name ?? t('appName'),
+        heatTitle: t('heatTitle'),
+        stats: [
+          { label: t('statFocus'), value: fmtDuration(stats.focusMin, t) },
+          { label: t('statTasks'), value: `${stats.done}/${stats.total}` },
+          { label: t('statStreak'), value: daysLabel(stats.streak, t) },
+        ],
+        levels,
+        footer: fmtDate(today, lang, { day: 'numeric', month: 'long', year: 'numeric' }),
+      },
+      `focus-card-${today}.png`,
+    );
+    setNotice(t('cardDownloaded'));
+  }
+
   const focusTask = focusId ? tasks.find((x) => x.id === focusId) : undefined;
   const focusGoal = focusTask ? goalMap.get(focusTask.goalId) : undefined;
 
@@ -138,57 +224,103 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
 
       <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[21rem_minmax(0,1fr)]">
         <section className="order-1 min-w-0 space-y-4 lg:order-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div role="tablist" className="flex rounded-xl border border-paper-300 p-0.5 dark:border-ink-700">
-              {(['today', 'plan'] as const).map((v) => (
-                <button
-                  key={v}
-                  role="tab"
-                  aria-selected={view === v}
-                  onClick={() => setView(v)}
-                  className={`rounded-lg px-4 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 ${
-                    view === v ? 'bg-ink-800 text-paper-50 dark:bg-paper-100 dark:text-ink-900' : 'text-ink-500 hover:text-ink-800 dark:text-paper-300 dark:hover:text-paper-50'
-                  }`}
-                >
-                  {t(v)}
-                </button>
-              ))}
-            </div>
-            <button onClick={exportIcs} className="btn btn-ghost">
-              <Download className="h-4 w-4" />
-              {t('exportIcs')}
-            </button>
-          </div>
-
-          {notice && (
-            <p role="status" className="rounded-xl border border-sage-500/50 bg-sage-300/20 px-3 py-2 text-sm">
-              {notice}
-            </p>
-          )}
-
-          {view === 'today' ? (
-            <TodayView
-              tasks={sorted}
-              goals={goalMap}
-              today={today}
-              hasGoals={goals.length > 0}
-              onToggle={toggle}
-              onFocus={(x) => setFocusId(x.id)}
-              onRebalance={rebalance}
-            />
+          {goals.length === 0 ? (
+            <StartPanel onSample={loadSample} onTemplate={openTemplate} />
           ) : (
-            <PlanView tasks={sorted} goals={goalMap} today={today} onToggle={toggle} onFocus={(x) => setFocusId(x.id)} />
+            <>
+              {hasSample && (
+                <div className="card flex flex-wrap items-center justify-between gap-2 p-3">
+                  <p className="text-sm">{t('sampleActive')}</p>
+                  <button onClick={clearSample} className="btn btn-ghost">
+                    <Trash2 className="h-4 w-4" />
+                    {t('clearSample')}
+                  </button>
+                </div>
+              )}
+
+              <StatsStrip stats={stats} today={today} onDownloadCard={exportCard} />
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div role="tablist" className="flex rounded-xl border border-paper-300 p-0.5 dark:border-ink-700">
+                  {(['today', 'plan'] as const).map((v) => (
+                    <button
+                      key={v}
+                      role="tab"
+                      aria-selected={view === v}
+                      onClick={() => setView(v)}
+                      className={`rounded-lg px-4 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-500 ${
+                        view === v ? 'bg-ink-800 text-paper-50 dark:bg-paper-100 dark:text-ink-900' : 'text-ink-500 hover:text-ink-800 dark:text-paper-300 dark:hover:text-paper-50'
+                      }`}
+                    >
+                      {t(v)}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={exportIcs} className="btn btn-ghost">
+                  <Download className="h-4 w-4" />
+                  {t('exportIcs')}
+                </button>
+              </div>
+
+              {notice && (
+                <p role="status" className="rounded-xl border border-sage-500/50 bg-sage-300/20 px-3 py-2 text-sm">
+                  {notice}
+                </p>
+              )}
+
+              {view === 'today' ? (
+                <TodayView
+                  tasks={sorted}
+                  goals={goalMap}
+                  today={today}
+                  hasGoals
+                  onToggle={toggle}
+                  onFocus={(x) => setFocusId(x.id)}
+                  onRebalance={rebalance}
+                />
+              ) : (
+                <PlanView tasks={sorted} goals={goalMap} today={today} onToggle={toggle} onFocus={(x) => setFocusId(x.id)} />
+              )}
+            </>
           )}
         </section>
 
-        <aside className="order-2 min-w-0 lg:sticky lg:top-20 lg:order-1 lg:self-start">
-          <GoalList goals={goals} tasks={tasks} today={today} onAdd={() => setShowForm(true)} onRemove={removeGoal} />
+        <aside className="order-2 min-w-0 space-y-6 lg:sticky lg:top-20 lg:order-1 lg:self-start">
+          <GoalList
+            goals={goals}
+            tasks={tasks}
+            today={today}
+            onAdd={() => {
+              setDraft(null);
+              setShowForm(true);
+            }}
+            onRemove={removeGoal}
+          />
+          <AmbientPanel />
         </aside>
       </main>
 
-      {showForm && <GoalForm colorIndex={goals.length} onSubmit={addGoal} onCancel={() => setShowForm(false)} />}
+      {showForm && (
+        <GoalForm
+          key={draft ? draft.name : 'blank'}
+          colorIndex={goals.length}
+          initial={draft ?? undefined}
+          onSubmit={addGoal}
+          onCancel={() => {
+            setShowForm(false);
+            setDraft(null);
+          }}
+        />
+      )}
       {focusTask && focusGoal && (
-        <FocusTimer key={focusTask.id} task={focusTask} goal={focusGoal} onClose={() => setFocusId(null)} onComplete={complete} />
+        <FocusTimer
+          key={focusTask.id}
+          task={focusTask}
+          goal={focusGoal}
+          onClose={() => setFocusId(null)}
+          onComplete={complete}
+          onSession={(m) => recordSession(focusTask, m)}
+        />
       )}
     </div>
   );
