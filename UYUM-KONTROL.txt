@@ -1,0 +1,3 @@
+YAYIN ÖNCESİ KONTROL — V1.1 taslak
+Gizlilik bölümü tam KVKK aydınlatma metni değildir. Veri sorumlusunun kimliği, ulaşılabilir iletişim kanalı, hukuki sebepler, alıcılar, saklama süreleri, haklar ve başvuru usulü gerçek veri akışına göre tamamlanmalıdır. Cloudflare barındırma ve analitik için yurt dışı aktarım koşulları doğrulanmalıdır. Analitik kodu bu sürümde değiştirilmedi. Gerekli hukuki dayanak doğrulanana kadar analitiği kapatmayı değerlendirin.
+Bağımlılıkların kesin sürümleri ve lisans bildirimleri henüz doğrulanmadı. package.json aralık içeriyor ve yüklenen arşivde lockfile yok. npm install sonrası npm ls --all ve kurulu paketlerin LICENSE dosyalarını inceleyin. Marka araştırması ve üçüncü taraf varlık lisansları ayrıca kontrol edilmeli.

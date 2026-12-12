@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import type { Goal, Task } from '../types';
 import { fmtDate, useI18n } from '../i18n';
 import { diffDays } from '../lib/date';
-import { GOAL_COLORS } from '../lib/planner';
+import { GOAL_COLORS, workload } from '../lib/planner';
 
 interface Props {
   goals: Goal[];
@@ -35,6 +35,7 @@ export default function GoalList({ goals, tasks, today, onAdd, onRemove }: Props
         const done = new Set<number>();
         tasks.filter((x) => x.goalId === g.id && x.type === 'study' && x.done).forEach((x) => x.units.forEach((u) => done.add(u)));
         const pct = Math.round((done.size / g.total) * 100);
+        const load = g.dailyMinutes && g.minutesPerUnit ? workload(g, tasks, today) : null;
         const left = diffDays(today, g.targetDate);
         return (
           <article key={g.id} className="card p-4">
@@ -56,6 +57,7 @@ export default function GoalList({ goals, tasks, today, onAdd, onRemove }: Props
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
+            {load && <p className="muted mt-2 text-xs">{lang === 'tr' ? `Günlük hedef: ${g.dailyMinutes} dk · En yoğun gün: ${load.peak} dk · Hedefi aşan gün: ${load.overloaded}` : `Daily budget: ${g.dailyMinutes} min · Peak: ${load.peak} min · Over-budget days: ${load.overloaded}`}</p>}
             <div className="mt-3">
               <div
                 className="h-2 overflow-hidden rounded-full bg-paper-200 dark:bg-ink-700"

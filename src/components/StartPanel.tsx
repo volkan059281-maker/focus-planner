@@ -10,6 +10,10 @@ interface Props {
 }
 
 const ICONS: Record<Template['id'], ReactNode> = {
+  yks: <GraduationCap className="h-5 w-5" />,
+  kpss: <BookOpen className="h-5 w-5" />,
+  ales: <BookOpen className="h-5 w-5" />,
+  law: <BookOpen className="h-5 w-5" />,
   exam: <GraduationCap className="h-5 w-5" />,
   book: <BookOpen className="h-5 w-5" />,
   cert: <Award className="h-5 w-5" />,

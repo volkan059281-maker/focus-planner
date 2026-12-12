@@ -17,6 +17,8 @@ export interface Goal {
   color: number;
   /** Örnek plan ile yüklenen hedef (tek tıkla temizlenebilir) */
   sample?: boolean;
+  dailyMinutes?: number;
+  minutesPerUnit?: number;
 }
 
 export interface Task {

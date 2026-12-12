@@ -1,3 +1,6 @@
+import BackupPanel from "./components/BackupPanel";
+import Dashboard from "./components/Dashboard";
+import LegalFooter from "./components/LegalFooter";
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
 import type { Difficulty, Goal, Lang, Session, Task, Theme } from './types';
@@ -296,6 +299,7 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
                 </div>
               )}
 
+              <Dashboard goals={goals} tasks={sorted} stats={stats} today={today} />
               <StatsStrip stats={stats} today={today} onDownloadCard={exportCard} />
 
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -356,10 +360,12 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
             onRemove={removeGoal}
           />
           <AmbientPanel />
+          <BackupPanel data={{version:1,goals,tasks,sessions}} restore={b=>{setGoals(b.goals);setTasks(b.tasks);setSessions(b.sessions);setFocusId(null);setRatingId(null);setView("today");}} />
         </aside>
       </main>
 
       <GuideSection />
+      <LegalFooter />
 
       {ratingTask && ratingGoal && (
         <DifficultyPrompt key={ratingTask.id} task={ratingTask} goal={ratingGoal} onRate={rate} onClose={() => setRatingId(null)} />

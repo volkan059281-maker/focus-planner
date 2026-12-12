@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import type { Goal } from '../types';
 import { fmtDate, useI18n } from '../i18n';
 import { addDays, todayISO } from '../lib/date';
-import { GOAL_COLORS, rebuildGoal, uid } from '../lib/planner';
+import { GOAL_COLORS, rebuildGoal, uid, workload } from '../lib/planner';
 
 export interface GoalDraft {
   name: string;
@@ -31,6 +31,10 @@ export default function GoalForm({ colorIndex, initial, onSubmit, onCancel }: Pr
   const [total, setTotal] = useState(String(initial?.total ?? 10));
   const [unit, setUnit] = useState(initial?.unit ?? presets[0]);
   const [rest, setRest] = useState<number[]>(initial?.rest ?? [0]);
+  const [daily, setDaily] = useState('120');
+  const [perUnit, setPerUnit] = useState('20');
+  const tr = lang === 'tr';
+  const validTime = Number.isInteger(Number(daily)) && Number(daily) >= 5 && Number(daily) <= 720 && Number.isInteger(Number(perUnit)) && Number(perUnit) >= 1 && Number(perUnit) <= 720;
   const [err, setErr] = useState('');
 
   useEffect(() => {
@@ -55,6 +59,7 @@ export default function GoalForm({ colorIndex, initial, onSubmit, onCancel }: Pr
     if (!(tot >= 1 && tot <= 5000)) return setErr(t('errTotal'));
     if (!date || date <= today) return setErr(t('errDate'));
     if (date > addDays(today, 730)) return setErr(t('errRange'));
+    if (!validTime) return setErr(tr ? "Geçerli çalışma süreleri gir." : "Enter valid study durations.");
     const goal: Goal = {
       id: uid(),
       name: n,
@@ -64,8 +69,12 @@ export default function GoalForm({ colorIndex, initial, onSubmit, onCancel }: Pr
       startDate: today,
       restDays: rest,
       color: colorIndex % GOAL_COLORS.length,
+      dailyMinutes: Number(daily),
+      minutesPerUnit: Number(perUnit),
     };
     if (!rebuildGoal(goal, [], today).tasks.some((x) => x.type === 'study')) return setErr(t('errDays'));
+    const load = workload(goal, rebuildGoal(goal, [], today).tasks, today);
+    if (load.overloaded && !window.confirm(tr ? `Tahmini ${load.overloaded} gün süre hedefini aşıyor (en yoğun gün ${load.peak} dk). Yine de oluşturulsun mu?` : `Estimated workload exceeds your budget on ${load.overloaded} days (peak ${load.peak} min). Create anyway?`)) return;
     onSubmit(goal);
   }
 
@@ -118,6 +127,11 @@ export default function GoalForm({ colorIndex, initial, onSubmit, onCancel }: Pr
           </div>
         </div>
 
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block space-y-1"><span className="text-sm font-medium">{tr ? 'Bu hedefe günlük süre (dk)' : 'Daily time for this goal (min)'}</span><input className="input" type="number" min={5} max={720} required value={daily} onChange={e => setDaily(e.target.value)} /></label>
+          <label className="block space-y-1"><span className="text-sm font-medium">{tr ? 'Birim başına süre (dk)' : 'Minutes per unit'}</span><input className="input" type="number" min={1} max={720} required value={perUnit} onChange={e => setPerUnit(e.target.value)} /></label>
+        </div>
+        <p className="muted text-xs">{tr ? 'Süreler tahminidir. Tekrarlar ilk çalışma süresinin yarısı, genel tekrar günlük hedef kadar hesaplanır. Süre hedefi kesin bir üst sınır değildir.' : 'Estimates only. Reviews use half the initial study time; final reviews use the daily budget. The budget is not a hard limit.'}</p>
         <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium">{t('restDays')}</legend>
           <div className="flex flex-wrap gap-1.5">

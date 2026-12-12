@@ -1,0 +1,5 @@
+// Cache only same-origin application shell and versioned assets, never analytics.
+const CACHE='tavoryn-shell-v2';
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(async cache=>{const response=await fetch('/',{cache:'reload'});if(!response.ok)throw Error('shell');const html=await response.clone().text();const assets=[...html.matchAll(/(?:src|href)="(\/assets\/[^" ]+)"/g)].map(m=>m[1]);await cache.addAll([...new Set(assets)]);await cache.put('/',response);} )));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('tavoryn-shell-')&&k!==CACHE).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',event=>{const r=event.request;const u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;if(r.mode==='navigate'){event.respondWith(fetch(r).catch(()=>caches.match('/')));return;}if(u.pathname.startsWith('/assets/'))event.respondWith(caches.match(r).then(c=>c||fetch(r)));});

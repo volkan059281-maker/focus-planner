@@ -79,6 +79,12 @@ export function rebuildGoal(goal: Goal, existing: Task[], from: string): Rebuild
     useFinal = false;
   }
 
+  // If the reserved final block makes new study alone infeasible, release it.
+  if (goal.dailyMinutes && goal.minutesPerUnit && remaining.length > pool.length * Math.floor(goal.dailyMinutes / goal.minutesPerUnit) && avail.length > pool.length) {
+    pool = avail;
+    useFinal = false;
+  }
+
   const out: Task[] = [...keepDone, ...keptReviews, ...keptFinals];
   const overdue = remaining.length > 0 && pool.length === 0;
 
@@ -170,4 +176,18 @@ export function adaptReviews(goal: Goal, tasks: Task[], rated: Task, diff: Diffi
   const out = mark(tasks).map((x) => (updated.has(x.id) ? { ...x, date: updated.get(x.id)! } : x));
   const dates = pending.map((s) => updated.get(s.id) ?? s.date).sort();
   return { tasks: out, next: dates[0], moved: updated.size };
+}
+
+/** Estimates only; review = half of initial study, final = daily budget. */
+export function workload(goal: Goal, tasks: Task[], from: string) {
+  const budget = goal.dailyMinutes ?? 120;
+  const unit = goal.minutesPerUnit ?? 20;
+  const days = new Map<string, number>();
+  for (const task of tasks) {
+    if (task.done || task.goalId !== goal.id || task.date < from) continue;
+    const minutes = task.type === 'final' ? budget : Math.ceil(task.units.length * unit * (task.type === 'review' ? 0.5 : 1));
+    days.set(task.date, (days.get(task.date) ?? 0) + minutes);
+  }
+  const values = [...days.values()];
+  return { peak: Math.max(0, ...values), overloaded: values.filter(v => v > budget).length, total: values.reduce((a,b) => a+b,0) };
 }

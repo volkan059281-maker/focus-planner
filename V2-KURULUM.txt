@@ -1,0 +1,7 @@
+TAVORYN V2.0 — kaynak kod paketi
+Mevcut V1.2 taslağı üzerine: yerel JSON yedekleme/geri yükleme, örnek sınav şablonları, çalışma paneli, PWA manifesti ve çevrimdışı uygulama kabuğu, sitemap bildirimi.
+Şablonlar resmî müfredat veya sınav tarihleri değildir. Kullanıcı düzenler.
+Analitik tokeni ve fp.* depolama anahtarları korunmuştur. Üyelik, ödeme, yeni dış servis eklenmemiştir.
+Test: bağımsız TypeScript modülleri derlendi, temel yedek doğrulama testleri ve service worker sözdizimi kontrolü geçti. npm bağımlılıkları ortamda bulunmadığından tam derleme ve tarayıcı testleri yapılmadı.
+Yayın: önce ayrı GitHub dalında dosyaları güncelleyin. npm install ve npm run build çalıştırın. Cloudflare önizlemesinde hedef oluşturma, tekrar, yedek al/yükle, mobil görünüm, çevrimdışı açılış ve analitik rum yanıtını test edin. Sonra main dalına birleştirin. Eski kullanıcılar için önce yedek alın. Service worker değişikliklerinde cache sürümünü artırın.
+Hukuki: footer taslaktır; veri sorumlusu kimliği/başvuru kanalı, veri aktarımı ve lisans incelemesi tamamlanmamıştır. Yayın öncesi doğrulayın. Bu paket hukuki uygunluk garantisi değildir.
