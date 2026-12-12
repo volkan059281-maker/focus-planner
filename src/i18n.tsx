@@ -4,7 +4,7 @@ import type { Goal, Lang, Task } from './types';
 import { formatUnits } from './lib/planner';
 
 const tr = {
-  appName: 'Spacedly',
+  appName: 'Tavoryn',
   tagline: 'Aralıklı tekrarla akıllı çalışma planı',
   theme: 'Tema',
   language: 'Dil',
@@ -118,8 +118,8 @@ const tr = {
   ambCafe: 'Kafe',
   ambientVolume: 'Ses seviyesi',
   ambientUnsupported: 'Tarayıcın Web Audio desteklemiyor.',
-  docTitle: 'Spacedly – Akıllı Çalışma Planı ve Aralıklı Tekrar',
-  metaDesc: 'Spacedly: sınav ve projelerin için günlük çalışma planı ve 3-7-21 aralıklı tekrar görevleri. Pomodoro sayacı, takvim aktarımı, hesap gerektirmez.',
+  docTitle: 'Tavoryn – Akıllı Çalışma Planı ve Aralıklı Tekrar',
+  metaDesc: 'Tavoryn: sınav ve projelerin için günlük çalışma planı ve 3-7-21 aralıklı tekrar görevleri. Pomodoro sayacı, takvim aktarımı, hesap gerektirmez.',
   diffPrompt: 'Bu görev nasıl geçti?',
   diffHard: 'Zor',
   diffMedium: 'Orta',
@@ -144,7 +144,7 @@ const tr = {
 export type Key = keyof typeof tr;
 
 const en: Record<Key, string> = {
-  appName: 'Spacedly',
+  appName: 'Tavoryn',
   tagline: 'Smart study plans with spaced repetition',
   theme: 'Theme',
   language: 'Language',
@@ -258,8 +258,8 @@ const en: Record<Key, string> = {
   ambCafe: 'Café',
   ambientVolume: 'Volume',
   ambientUnsupported: 'Your browser does not support Web Audio.',
-  docTitle: 'Spacedly – Smart Study Planner with Spaced Repetition',
-  metaDesc: 'Spacedly: a daily study plan with 3-7-21 spaced repetition tasks for your exams and projects. Focus timer, calendar export, no account needed.',
+  docTitle: 'Tavoryn – Smart Study Planner with Spaced Repetition',
+  metaDesc: 'Tavoryn: a daily study plan with 3-7-21 spaced repetition tasks for your exams and projects. Focus timer, calendar export, no account needed.',
   diffPrompt: 'How did this task go?',
   diffHard: 'Hard',
   diffMedium: 'Medium',

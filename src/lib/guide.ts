@@ -21,7 +21,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
       { label: 'Gün 7', title: 'İkinci tekrar', text: 'Soru çöz ya da konuyu kendi cümlelerinle anlat.' },
       { label: 'Gün 21', title: 'Kalıcılaştırma', text: 'Bilgiyi uzun süreli hafızada pekiştiren son kısa tekrar.' },
     ],
-    howTitle: 'Spacedly bunu senin için nasıl uygular?',
+    howTitle: 'Tavoryn bunu senin için nasıl uygular?',
     how: [
       'Hedef tarihe kadar olan çalışma günlerini hesaplar ve yeni konuları günlere dengeli dağıtır.',
       'Her çalışma bloğu için 3., 7. ve 21. gün tekrarlarını, hedef tarihi aşmayacak ve dinlenme günlerini atlayacak şekilde ekler.',
@@ -67,7 +67,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
       { label: 'Day 7', title: 'Second review', text: 'Solve practice questions or explain the topic in your own words.' },
       { label: 'Day 21', title: 'Consolidation', text: 'A last short review that reinforces the knowledge in long-term memory.' },
     ],
-    howTitle: 'How does Spacedly apply this for you?',
+    howTitle: 'How does Tavoryn apply this for you?',
     how: [
       'It counts the study days up to your target date and spreads new topics evenly across them.',
       'For every study block it adds day-3, day-7 and day-21 reviews, never past the target date and skipping your rest days.',
