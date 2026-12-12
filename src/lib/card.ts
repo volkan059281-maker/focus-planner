@@ -13,6 +13,7 @@ export interface CardData {
   /** [hafta][gün]; null = gelecek */
   levels: (number | null)[][];
   footer: string;
+  site?: string;
 }
 
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -133,6 +134,11 @@ export function renderCard(d: CardData): HTMLCanvasElement {
   c.fillStyle = p.muted;
   c.font = `400 22px ${SANS}`;
   c.fillText(d.footer, 72, 562);
+  if (d.site) {
+    c.textAlign = 'right';
+    c.fillText(d.site, CARD_W - 72, 562);
+    c.textAlign = 'left';
+  }
 
   return canvas;
 }

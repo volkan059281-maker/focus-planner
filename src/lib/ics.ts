@@ -41,7 +41,7 @@ export function buildICS(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Focus Planner//TR-EN//EN',
+    'PRODID:-//Spacedly//TR-EN//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${esc(calName)}`,
@@ -66,7 +66,7 @@ export function buildICS(
   return lines.map(fold).join('\r\n') + '\r\n';
 }
 
-export function downloadICS(content: string, filename = 'focus-planner.ics') {
+export function downloadICS(content: string, filename = 'spacedly.ics') {
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

@@ -3,34 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Odak Planlayıcı – Akıllı Çalışma Planı, Aralıklı Tekrar ve Pomodoro</title>
+    <title>Spacedly – Akıllı Çalışma Planı ve Aralıklı Tekrar</title>
     <meta
       name="description"
-      content="Sınav veya proje hedefini günlere böl, aralıklı tekrar görevlerini otomatik oluştur, Pomodoro ile odaklan ve planını .ics olarak takvimine aktar. Ücretsiz, hesapsız, verilerin tarayıcında kalır."
+      content="Spacedly: sınav ve projelerin için günlük çalışma planı ve 3-7-21 aralıklı tekrar görevleri. Pomodoro sayacı, takvim aktarımı, hesap gerektirmez."
     />
     <meta
       name="keywords"
-      content="çalışma planı, sınav planlayıcı, aralıklı tekrar, pomodoro, odaklanma sayacı, ics takvim, study planner, spaced repetition, focus timer"
+      content="Spacedly, çalışma planı, sınav planlayıcı, aralıklı tekrar, 3-7-21, pomodoro, odaklanma sayacı, ics takvim, study planner, spaced repetition, focus timer"
     />
-    <meta name="author" content="Odak Planlayıcı" />
+    <meta name="author" content="Spacedly" />
+    <meta name="application-name" content="Spacedly" />
     <meta name="robots" content="index, follow" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fbf8f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://focus-planner.priceguide.workers.dev/" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Odak Planlayıcı – Akıllı Çalışma ve Odaklanma Planlayıcı" />
+    <meta property="og:site_name" content="Spacedly" />
+    <meta property="og:url" content="https://focus-planner.priceguide.workers.dev/" />
+    <meta property="og:title" content="Spacedly – Akıllı Çalışma Planı ve Aralıklı Tekrar" />
     <meta
       property="og:description"
-      content="Hedefini günlere böl, aralıklı tekrarla pekiştir, odaklanarak bitir. Tamamen tarayıcıda çalışır."
+      content="Hedefini günlere böl, 3-7-21 aralıklı tekrarla pekiştir, odaklanarak bitir. Tamamen tarayıcıda çalışır, hesap gerekmez."
     />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Focus Planner – Smart Study & Focus Planner" />
+    <meta name="twitter:title" content="Spacedly – Smart Study Planner with Spaced Repetition" />
     <meta
       name="twitter:description"
-      content="Split your goal into days, reinforce with spaced repetition, and stay focused. Runs fully in your browser."
+      content="Split your goal into days, reinforce with 3-7-21 spaced repetition and stay focused. Runs fully in your browser, no account needed."
     />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -38,8 +42,20 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Spacedly",
+        "alternateName": ["Spacedly Odak Planlayıcı", "Spacedly Focus Planner"],
+        "url": "https://focus-planner.priceguide.workers.dev/",
+        "description": "Spacedly, sınav ve projeler için günlük çalışma planı ile 3-7-21 aralıklı tekrar görevleri oluşturan ücretsiz bir planlayıcıdır. / Spacedly is a free planner that builds daily study plans with 3-7-21 spaced repetition tasks.",
+        "inLanguage": ["tr", "en"]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Odak Planlayıcı / Focus Planner",
+        "name": "Spacedly",
+        "url": "https://focus-planner.priceguide.workers.dev/",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any",
         "inLanguage": ["tr", "en"],
@@ -58,12 +74,13 @@
       } catch (e) {}
     </script>
   </head>
-  <!-- Cloudflare Web Analytics -->
-<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "79f7801e8965480197085f8323f2ad2b"}'></script>
-<!-- End Cloudflare Web Analytics -->
   <body>
     <div id="root"></div>
     <noscript>Bu uygulama JavaScript gerektirir. / This app requires JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Cloudflare Web Analytics -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "79f7801e8965480197085f8323f2ad2b"}'></script>
+    <!-- End Cloudflare Web Analytics -->
   </body>
 </html>

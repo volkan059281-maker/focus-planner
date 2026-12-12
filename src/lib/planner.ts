@@ -1,4 +1,4 @@
-import type { Goal, Task } from '../types';
+import type { Difficulty, Goal, Task } from '../types';
 import { addDays, dayOfWeek, eachDay } from './date';
 
 export const REVIEW_OFFSETS = [3, 7, 21];
@@ -25,7 +25,7 @@ export function formatUnits(units: number[]): string {
 }
 
 /** Verilen günden itibaren ilk dinlenme günü olmayan günü döndürür. */
-function nextActive(date: string, rest: number[]): string {
+export function nextActive(date: string, rest: number[]): string {
   let d = date;
   for (let i = 0; i < 7; i++) {
     if (!rest.includes(dayOfWeek(d))) return d;
@@ -125,4 +125,49 @@ export function rebuildGoal(goal: Goal, existing: Task[], from: string): Rebuild
   }
 
   return { tasks: out, overdue };
+}
+
+/** Zorluk çarpanı: <1 tekrarları sıklaştırır, >1 aralığı hafifçe açar. */
+export const DIFFICULTY_FACTOR: Record<Difficulty, number> = { hard: 0.5, medium: 1, easy: 1.3 };
+
+export interface AdaptResult {
+  tasks: Task[];
+  /** Aynı konunun bekleyen en yakın tekrar tarihi */
+  next?: string;
+  /** Tarihi değişen tekrar sayısı */
+  moved: number;
+}
+
+/**
+ * Tamamlanan bir görevin zorluk geri bildirimine göre aynı konunun bekleyen tekrarlarını uyarlar.
+ * - Çalışma görevi puanlanırsa: o bloğun +3/+7/+21 tekrarları bugünden itibaren yeniden hesaplanır.
+ * - Tekrar görevi puanlanırsa: aynı bloğun sonraki tekrarları bugünden itibaren yeniden hesaplanır.
+ * Zor: aralık 0.5x ve asla geriye atılmaz (ilk tekrar ~2 gün sonra). Orta: değişmez. Kolay: 1.3x ve asla öne çekilmez.
+ * Yeni tarih dinlenme günlerine denk gelmez ve hedef tarihi aşamaz (aşıyorsa eski tarih korunur).
+ */
+export function adaptReviews(goal: Goal, tasks: Task[], rated: Task, diff: Difficulty, today: string): AdaptResult {
+  const mark = (arr: Task[]) => arr.map((x) => (x.id === rated.id ? { ...x, difficulty: diff } : x));
+  const parentId = rated.type === 'study' ? rated.id : rated.parentId;
+  if (rated.type === 'final' || !parentId) return { tasks: mark(tasks), moved: 0 };
+
+  const baseOffset = rated.type === 'study' ? 0 : rated.offset ?? 0;
+  const factor = DIFFICULTY_FACTOR[diff];
+  const pending = tasks.filter(
+    (x) => x.type === 'review' && x.parentId === parentId && !x.done && (x.offset ?? 0) > baseOffset,
+  );
+
+  const updated = new Map<string, string>();
+  if (diff !== 'medium') {
+    pending.forEach((s) => {
+      const gap = (s.offset ?? 0) - baseOffset;
+      let nd = nextActive(addDays(today, Math.max(1, Math.round(gap * factor))), goal.restDays);
+      nd = diff === 'hard' ? (nd < s.date ? nd : s.date) : nd > s.date ? nd : s.date;
+      if (nd > goal.targetDate) nd = s.date;
+      if (nd !== s.date) updated.set(s.id, nd);
+    });
+  }
+
+  const out = mark(tasks).map((x) => (updated.has(x.id) ? { ...x, date: updated.get(x.id)! } : x));
+  const dates = pending.map((s) => updated.get(s.id) ?? s.date).sort();
+  return { tasks: out, next: dates[0], moved: updated.size };
 }

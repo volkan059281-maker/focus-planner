@@ -1,6 +1,6 @@
-# Odak Planlayıcı / Focus Planner
+# Spacedly (Focus Planner)
 
-Tamamen tarayıcıda çalışan (sunucu, API, hesap yok) TR/EN akıllı çalışma planlayıcı.
+Tamamen tarayıcıda çalışan (sunucu, API, hesap yok) TR/EN akıllı çalışma planlayıcı. Canlı adres: https://focus-planner.priceguide.workers.dev
 
 ```bash
 npm install

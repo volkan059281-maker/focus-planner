@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
-import type { Goal, Lang, Session, Task, Theme } from './types';
+import type { Difficulty, Goal, Lang, Session, Task, Theme } from './types';
 import { I18nProvider, daysLabel, describeTask, fmtDate, fmtDuration, typeLabel, useI18n } from './i18n';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { addDays, todayISO } from './lib/date';
-import { rebuildGoal, uid } from './lib/planner';
+import { adaptReviews, rebuildGoal, uid } from './lib/planner';
+import { copyText } from './lib/clipboard';
+import { SITE_HOST, SITE_URL } from './lib/site';
 import { buildICS, downloadICS } from './lib/ics';
 import { HEAT_WEEKS, computeStats, heatCells, levelOf } from './lib/stats';
 import { downloadCard } from './lib/card';
@@ -19,6 +21,8 @@ import FocusTimer from './components/FocusTimer';
 import StartPanel from './components/StartPanel';
 import StatsStrip from './components/StatsStrip';
 import AmbientPanel from './components/AmbientPanel';
+import DifficultyPrompt from './components/DifficultyPrompt';
+import GuideSection from './components/GuideSection';
 
 const TYPE_ORDER = { study: 0, review: 1, final: 2 } as const;
 
@@ -49,6 +53,7 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
   const [draft, setDraft] = useState<GoalDraft | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [ratingId, setRatingId] = useState<string | null>(null);
 
   const goalMap = useMemo(() => new Map(goals.map((g) => [g.id, g])), [goals]);
   const goalOrder = useMemo(() => new Map(goals.map((g, i) => [g.id, i])), [goals]);
@@ -82,17 +87,67 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
   }, [lang]);
 
   useEffect(() => {
+    document.title = t('docTitle');
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t('metaDesc'));
+  }, [t]);
+
+  useEffect(() => {
     if (!notice) return;
     const id = window.setTimeout(() => setNotice(null), 5000);
     return () => window.clearTimeout(id);
   }, [notice]);
 
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
+    const cur = tasks.find((x) => x.id === id);
+    if (!cur) return;
+    if (!cur.done && cur.type !== 'final') setRatingId(id);
+    else if (cur.done && ratingId === id) setRatingId(null);
     setTasks((p) =>
       p.map((x) => (x.id !== id ? x : x.done ? { ...x, done: false, doneAt: undefined } : { ...x, done: true, doneAt: todayISO() })),
     );
-  const complete = (id: string) =>
+  };
+
+  const complete = (id: string) => {
+    const cur = tasks.find((x) => x.id === id);
+    if (!cur || cur.done) return;
+    if (cur.type !== 'final') setRatingId(id);
     setTasks((p) => p.map((x) => (x.id === id && !x.done ? { ...x, done: true, doneAt: todayISO() } : x)));
+  };
+
+  /** Zorluk geri bildirimine göre aynı konunun bekleyen tekrarlarını uyarlar ve kalıcı yazar. */
+  function rate(diff: Difficulty) {
+    const task = ratingId ? tasks.find((x) => x.id === ratingId) : undefined;
+    const goal = task ? goalMap.get(task.goalId) : undefined;
+    setRatingId(null);
+    if (!task || !goal) return;
+    const res = adaptReviews(goal, tasks, task, diff, today);
+    setTasks(res.tasks);
+    if (!res.next) return setNotice(t('adaptNone'));
+    const date = fmtDate(res.next, lang, { day: 'numeric', month: 'long' });
+    setNotice(
+      diff === 'medium'
+        ? t('adaptMedium', { date })
+        : res.moved === 0
+          ? t('adaptKept', { date })
+          : diff === 'hard'
+            ? t('adaptHard', { date })
+            : t('adaptEasy', { date }),
+    );
+  }
+
+  async function copyToday() {
+    const overdue = sorted.filter((x) => !x.done && x.date < today);
+    const todays = sorted.filter((x) => x.date === today);
+    const line = (x: Task) => {
+      const g = goalMap.get(x.goalId)!;
+      return `${x.done ? '☑' : '☐'} ${g.name} — ${describeTask(x, g, t).detail} (${typeLabel(x, t)})`;
+    };
+    const head = t('copyHeading', { date: fmtDate(today, lang, { weekday: 'long', day: 'numeric', month: 'long' }) });
+    const parts = [`${t('appName')} · ${head}`, ''];
+    if (overdue.length) parts.push(`${t('overdueTasks')}:`, ...overdue.map(line), '');
+    parts.push(...(todays.length ? todays.map(line) : [t('noTasksToday')]), '', SITE_URL);
+    return copyText(parts.join('\n'));
+  }
 
   function recordSession(task: Task, minutes: number) {
     setSessions((p) => [...p, { id: uid(), goalId: task.goalId, taskId: task.id, date: todayISO(), minutes }]);
@@ -209,6 +264,7 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
         ],
         levels,
         footer: fmtDate(today, lang, { day: 'numeric', month: 'long', year: 'numeric' }),
+        site: SITE_HOST,
       },
       `focus-card-${today}.png`,
     );
@@ -217,6 +273,8 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
 
   const focusTask = focusId ? tasks.find((x) => x.id === focusId) : undefined;
   const focusGoal = focusTask ? goalMap.get(focusTask.goalId) : undefined;
+  const ratingTask = ratingId ? tasks.find((x) => x.id === ratingId) : undefined;
+  const ratingGoal = ratingTask ? goalMap.get(ratingTask.goalId) : undefined;
 
   return (
     <div className="min-h-screen">
@@ -277,6 +335,7 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
                   onToggle={toggle}
                   onFocus={(x) => setFocusId(x.id)}
                   onRebalance={rebalance}
+                  onCopy={copyToday}
                 />
               ) : (
                 <PlanView tasks={sorted} goals={goalMap} today={today} onToggle={toggle} onFocus={(x) => setFocusId(x.id)} />
@@ -300,6 +359,11 @@ function Planner({ lang, theme, setLang, setTheme }: PlannerProps) {
         </aside>
       </main>
 
+      <GuideSection />
+
+      {ratingTask && ratingGoal && (
+        <DifficultyPrompt key={ratingTask.id} task={ratingTask} goal={ratingGoal} onRate={rate} onClose={() => setRatingId(null)} />
+      )}
       {showForm && (
         <GoalForm
           key={draft ? draft.name : 'blank'}

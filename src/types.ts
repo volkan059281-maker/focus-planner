@@ -1,6 +1,7 @@
 export type Lang = 'tr' | 'en';
 export type Theme = 'light' | 'dark';
 export type TaskType = 'study' | 'review' | 'final';
+export type Difficulty = 'hard' | 'medium' | 'easy';
 
 export interface Goal {
   id: string;
@@ -33,6 +34,8 @@ export interface Task {
   offset?: number;
   /** Tamamlandığı gün (YYYY-MM-DD); ısı haritası ve seri için */
   doneAt?: string;
+  /** Tamamlayınca verilen zorluk geri bildirimi */
+  difficulty?: Difficulty;
 }
 
 /** Tamamlanan bir odak oturumu */

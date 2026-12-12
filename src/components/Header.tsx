@@ -16,7 +16,7 @@ export default function Header({ theme, lang, onTheme, onLang }: Props) {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <Timer className="h-5 w-5 shrink-0 text-sage-600 dark:text-sage-400" aria-hidden />
-          <h1 className="truncate font-display text-lg font-semibold">{t('appName')}</h1>
+          <h1 className="truncate font-display text-xl font-bold tracking-tight">{t('appName')}</h1>
           <span className="muted hidden truncate text-sm md:inline">{t('tagline')}</span>
         </div>
         <div className="flex items-center gap-2">
