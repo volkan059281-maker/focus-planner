@@ -49,7 +49,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
       },
       {
         q: 'Verilerim nerede saklanıyor?',
-        a: 'Planların, ilerlemen ve tercihlerin yalnızca tarayıcının localStorage alanında tutulur. Hesap gerekmez ve plan verilerin sunucuya gönderilmez. Sayfa ziyaretleri için anonim ve toplu bir istatistik toplanabilir.',
+        a: 'Planların, ilerlemen ve tercihlerin yalnızca tarayıcının localStorage alanında tutulur. Hesap gerekmez ve plan verilerin sunucuya gönderilmez. Cloudflare ziyaret ve performans ölçümleri işleyebilir; ayrıntılar için gizlilik ve veri saklama bölümüne bak.',
       },
       {
         q: 'Planımı takvimime aktarabilir miyim?',
@@ -95,7 +95,7 @@ export const GUIDE: Record<Lang, GuideContent> = {
       },
       {
         q: 'Where is my data stored?',
-        a: 'Your plans, progress and preferences are kept only in your browser\'s localStorage. No account is needed and your plan data is not sent to a server. Anonymous, aggregate page-visit statistics may be collected.',
+        a: 'Your plans, progress and preferences are kept only in your browser\'s localStorage. No account is needed and your plan data is not sent to a server. Cloudflare may process visit and performance measurements; see the privacy and data storage section.',
       },
       {
         q: 'Can I export my plan to my calendar?',

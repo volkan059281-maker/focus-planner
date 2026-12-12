@@ -1,0 +1,8 @@
+import { useRef, useState } from 'react';
+import { downloadBackup, parseBackup } from '../lib/backup';
+import type { Backup } from '../lib/backup';
+import { useI18n } from '../i18n';
+export default function BackupPanel({ data, restore }: { data: Backup; restore: (b: Backup)=>void }) {
+ const {lang}=useI18n(); const tr=lang==='tr'; const input=useRef<HTMLInputElement>(null); const [status,setStatus]=useState('');
+ return <section className="card space-y-3 p-4"><h2 className="font-semibold">{tr?'Veri yedekleme':'Data backup'}</h2><p className="muted text-sm">{tr?'Planlarını cihazında bir JSON dosyası olarak sakla. Dosya kişisel çalışma bilgilerini içerebilir.':'Save your plans as a local JSON file. It may contain personal study information.'}</p><div className="flex flex-wrap gap-2"><button className="btn btn-ghost" onClick={()=>downloadBackup(data)}>{tr?'Yedek indir':'Download backup'}</button><button className="btn btn-ghost" onClick={()=>input.current?.click()}>{tr?'Yedekten yükle':'Restore backup'}</button></div><input ref={input} type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const f=e.currentTarget.files?.[0]; e.currentTarget.value=''; if(!f)return; try {if(f.size>10000000)throw Error(); const b=parseBackup(await f.text()); if(!window.confirm(tr?'Mevcut planların değiştirilecek. Önce yedek alman önerilir. Devam edilsin mi?':'Current plans will be replaced. Back up first. Continue?'))return; restore(b); setStatus(tr?'Yedek yüklendi.':'Backup restored.');}catch{setStatus(tr?'Geçersiz veya çok büyük yedek dosyası.':'Invalid or oversized backup file.');}}}/><p role="status" className="text-sm">{status}</p></section>;
+}
